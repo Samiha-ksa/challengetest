@@ -1,321 +1,389 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deck of Cards Showdown</title>
+<title>300 Rep Showdown – Weekend Challenge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#e9efe9; --bg2:#d5e2d8; --panel:#ffffff; --text:#14201b; --muted:#5a6b62; --line:#d3ded6;
-  --brass:#b8862a; --brass-soft:#fbf1d8; --accent:#c8283c; --green:#1f7a52; --ink:#14201b;
-  --chip:#eef3ef; --ivory:#fbf7ee; --redsuit:#c8283c; --blacksuit:#17231d; --joker:#6d3fc4;
-  color-scheme:light; box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f2f4fa;--surface:#fff;--surface-2:#e8ebf6;--fg:#141a33;--muted:#566082;--line:#d5daec;
+  --accent:#2c46f5;--accent-fg:#fff;--hot:#ff5b1f;--good:#12805c;--good-bg:#d8f3e8;--warn-bg:#fff0cc;--warn-fg:#6b4a00;--wa:#1fa855;
+  --font-display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0a2a20; --bg2:#06180f; --panel:#10392c; --text:#f1efe6; --muted:#9db8aa; --line:#1f5240;
-    --brass:#e0b04c; --brass-soft:#3a3115; --accent:#ef4a5f; --green:#3ecf8e; --chip:#0c2f24; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0a2a20; --bg2:#06180f; --panel:#10392c; --text:#f1efe6; --muted:#9db8aa; --line:#1f5240;
-  --brass:#e0b04c; --brass-soft:#3a3115; --accent:#ef4a5f; --green:#3ecf8e; --chip:#0c2f24; color-scheme:dark;
-}
-*{box-sizing:border-box;margin:0;padding:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0e1f;--surface:#161b35;--surface-2:#222949;--fg:#eef0fb;--muted:#a0a9cc;--line:#2d3560;
+  --accent:#7f93ff;--accent-fg:#0e1224;--hot:#ff8a57;--good:#5fe0aa;--good-bg:#123a2f;--warn-bg:#3a2f0f;--warn-fg:#ffd98a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0e1f;--surface:#161b35;--surface-2:#222949;--fg:#eef0fb;--muted:#a0a9cc;--line:#2d3560;--accent:#7f93ff;--accent-fg:#0e1224;--hot:#ff8a57;--good:#5fe0aa;--good-bg:#123a2f;--warn-bg:#3a2f0f;--warn-fg:#ffd98a;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{
-  font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  color:var(--text); line-height:1.5; padding:18px 14px 40px; min-height:100vh;
-  background:radial-gradient(1200px 600px at 50% -10%,var(--bg) 0%,var(--bg2) 100%) fixed var(--bg2);
-}
-.wrap{max-width:980px;margin:0 auto}
-header{text-align:center;margin:6px 0 20px}
-header h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:-.02em;line-height:1.05}
-header h1 span{color:var(--accent)}
-header p{color:var(--muted);margin-top:6px;font-size:.95rem}
-.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:18px}
-select,input[type=text],button{font:inherit;font-size:.9rem;border-radius:10px;border:1px solid var(--line);padding:9px 12px;color:var(--text);background:var(--panel)}
-button{cursor:pointer;font-weight:700;transition:transform .12s,background .15s}
-button:hover:not(:disabled){transform:translateY(-1px)}
-button:active:not(:disabled){transform:scale(.97)}
-button:disabled{opacity:.4;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.good{background:var(--green);border-color:var(--green);color:#fff}
-.wa{background:#1fa855;border-color:#1fa855;color:#fff;width:100%;padding:12px;font-size:1rem;margin-top:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-.ptitle{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:1.2rem;margin-bottom:12px}
-.ptitle small{font-family:"DM Sans",sans-serif;font-weight:600;font-size:.82rem;color:var(--muted)}
-.prog{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin-bottom:6px}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass),var(--accent));transition:width .3s}
-.proglabel{font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:1.5rem;font-weight:800}p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 
-/* Playing card */
-.stage{perspective:900px;margin:6px 0 16px}
-.card{
-  width:min(260px,100%);aspect-ratio:5/7;margin:0 auto;border-radius:18px;background:var(--ivory);
-  border:1px solid #d9cfb8;color:var(--blacksuit);position:relative;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 26px;
-  box-shadow:0 2px 0 #fff inset,0 18px 34px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.04);
-}
-.card::before{content:"";position:absolute;inset:7px;border:1.5px solid currentColor;opacity:.22;border-radius:12px;pointer-events:none}
-.card{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-.card.flip{animation:flip .45s ease}
-.hint{text-align:center;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:14px}
-@keyframes flip{from{transform:rotateY(80deg) scale(.96);opacity:.2}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.card.flip{animation:none}}
-.red{color:var(--redsuit)} .black{color:var(--blacksuit)} .jk{color:var(--joker)}
-.idx{position:absolute;font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1;text-align:center;font-size:1.5rem}
-.idx b{display:block;font-size:1.2rem;margin-top:2px}
-.idx.tl{top:14px;left:16px} .idx.br{bottom:14px;right:16px;transform:rotate(180deg)}
-.watermark{position:absolute;font-size:12rem;line-height:1;opacity:.07;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
-.reps{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:3.6rem;line-height:1;position:relative}
-.repunit{font-size:.78rem;font-weight:700;letter-spacing:.04em;opacity:.7;margin-bottom:10px;position:relative}
-.ex{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:1.35rem;line-height:1.15;position:relative;color:var(--blacksuit)}
-.form{font-size:.78rem;color:#5b5a50;margin-top:8px;position:relative}
-.queen{background:var(--brass-soft);color:var(--brass);border:1px solid var(--brass);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.85rem;text-align:center;margin-bottom:14px;display:none}
-.nav{display:flex;gap:10px}
-.nav button{flex:1;padding:13px;font-size:1rem}
-.timer{margin-top:16px;padding:12px 14px;background:var(--chip);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.timer.hot{border-color:var(--brass);box-shadow:0 0 0 3px var(--brass-soft)}
-.timer small{display:block;font-weight:700;color:var(--muted);font-size:.78rem}
-.tdisp{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:1.7rem;font-variant-numeric:tabular-nums}
-.tbtns{display:flex;gap:6px}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;font-size:.78rem}
-.legend div{background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--muted)}
-.legend strong{display:block;font-size:.85rem}
-.legend .red strong{color:var(--accent)} .legend .black strong{color:var(--text)}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:28px 22px 26px;color:#fff;
+  background:radial-gradient(circle at 85% 0%,#ff5b1f 0,transparent 55%),radial-gradient(circle at 0% 100%,#a21cff 0,transparent 55%),linear-gradient(135deg,#1b1f6b,#2c46f5);
+  display:flex;flex-direction:column;gap:14px}
+.badge{align-self:flex-start;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:#ffd23f;color:#3a2600;border-radius:99px;padding:6px 14px;animation:pulse 1.8s ease-in-out infinite}
+.hero h1{font-size:clamp(2.6rem,12vw,4.6rem);font-weight:800;letter-spacing:-.03em;text-transform:uppercase;line-height:.92;text-shadow:0 4px 24px rgba(0,0,0,.3)}
+.hero h1 em{font-style:normal;color:#ffd23f;display:block}
+.hero .intro{max-width:52ch;opacity:.95;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 12px;font-size:.8125rem;font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.hbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;border-radius:12px;padding:12px 18px;min-height:46px;text-decoration:none;cursor:pointer;border:0}
+.hbtn.yt{background:#fff;color:#c4001d}.hbtn.go{background:#ffd23f;color:#3a2600}
+.flame{position:absolute;right:14px;top:10px;font-size:3.4rem;animation:flick 1.4s ease-in-out infinite;filter:drop-shadow(0 4px 12px rgba(255,91,31,.7))}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes flick{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
 
-/* Scoreboard */
-.addrow{display:flex;gap:8px;margin-bottom:14px}
-.addrow input{flex:1;min-width:0}
-.players{display:flex;flex-direction:column;gap:10px}
-.pl{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--chip);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.pl.lead{border-color:var(--brass);background:var(--brass-soft)}
-.pname{font-weight:700;display:flex;gap:8px;align-items:center}
-.pact{display:flex;align-items:center;gap:4px}
-.pact button{padding:6px 10px;font-size:.82rem}
-.pscore{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:1.6rem;min-width:56px;text-align:right;color:var(--accent)}
-.guide{margin-top:14px;font-size:.82rem;color:var(--muted)}
-.local{margin-top:10px;font-size:.78rem;color:var(--muted);text-align:center}
+/* Scoreboard (compact) */
+.board{background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(44,70,245,.18)}
+.board-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.big{font-family:var(--font-display);font-weight:800;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:.45em;color:var(--muted);font-weight:600;margin-left:3px}
+.label{font-size:.6875rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mid{text-align:center}
+.rank{font-family:var(--font-display);font-weight:800;font-size:1.05rem;color:var(--hot)}
+.stars{font-size:1.2rem;letter-spacing:3px;color:var(--hot)}
+.star-off{opacity:.25}
+.star-pop{display:inline-block;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.5) rotate(10deg)}100%{transform:scale(1)}}
+.track{position:relative;height:14px;background:var(--surface-2);border-radius:99px}
+.fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--accent),#a21cff,var(--hot));border-radius:99px;transition:width .4s ease}
+.mark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--fg);opacity:.5;border-radius:2px}
 
-/* Deck map */
-.map{margin-top:18px}
-.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
-.mini{border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-weight:700;font-size:.78rem;cursor:pointer;background:var(--ivory)}
-.mini.red{color:var(--redsuit)} .mini.black{color:var(--blacksuit)} .mini.jk{color:var(--joker)}
-.mini.done{opacity:.4}
-.mini.on{outline:3px solid var(--brass);opacity:1}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:800;font-size:1rem;color:#fff;background:var(--wa);border:0;border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;box-shadow:0 6px 18px rgba(31,168,85,.4)}
+.wa:hover{filter:brightness(1.07)}.wa svg{width:22px;height:22px;fill:#fff;flex:none}
 
-/* Results */
-.results{display:none;margin-top:18px;text-align:center}
-.results.show{display:block}
-.results h2{font-family:Fraunces,Georgia,serif;font-size:1.6rem}
-.results ol{list-style:none;margin:12px auto 0;max-width:360px;text-align:left}
-.results li{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px dashed var(--line);font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
-.stats div{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:14px 6px}
-.stats b{display:block;font-family:Fraunces,Georgia,serif;font-weight:900;font-size:1.7rem;color:var(--accent);line-height:1.1}
-.stats span{font-size:.78rem;color:var(--muted);font-weight:600}
-.foot{margin-top:24px;text-align:center;font-size:.78rem;color:var(--muted)}
+/* Stage */
+.stage{display:flex;flex-direction:column;gap:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer;padding:0}
+.dot.done{background:var(--good);border-color:var(--good);color:#fff}
+.dot.cur{border-color:var(--hot);color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+.dot.done.cur{color:#fff}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;gap:16px;align-items:stretch;box-shadow:0 18px 40px rgba(20,26,51,.14);transform-origin:50% 100%}
+.card.enter{animation:cardin .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes cardin{0%{opacity:0;transform:translateY(40px) scale(.9) rotate(-2deg)}100%{opacity:1;transform:none}}
+.card.warm{border-color:#ffb020;background:linear-gradient(180deg,var(--warn-bg),var(--surface) 55%)}
+.card.fin{border-color:var(--hot)}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--hot)}
+.card h2{font-size:clamp(2rem,9vw,3rem);font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.target{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.target b{font-family:var(--font-display);font-weight:800;font-size:clamp(3.5rem,18vw,5.5rem);line-height:.9;color:var(--accent)}
+.target span{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.meta{font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--warn-bg);color:var(--warn-fg);border-radius:99px;padding:3px 10px}
+.watch{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:.875rem;font-weight:700;color:#c4001d;background:#ffe3e6;border-radius:99px;padding:8px 16px;text-decoration:none;min-height:40px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .watch{background:#3d1219;color:#ff8a98}}
+:root[data-theme="dark"] .watch{background:#3d1219;color:#ff8a98}
+.primary{font:inherit;font-weight:800;font-size:1.15rem;border:0;border-radius:16px;min-height:60px;padding:14px 18px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2c46f5,#a21cff);box-shadow:0 8px 22px rgba(44,70,245,.4)}
+.primary:hover{filter:brightness(1.1)}
+.primary:active{transform:scale(.98)}
+.partial{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--surface-2);border-radius:14px;padding:12px}
+.partial .of{font-size:.875rem;color:var(--muted)}
+.stepbtn{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer}
+.reps-in{width:70px;height:42px;text-align:center;font:inherit;font-weight:700;font-size:1.1rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn{font:inherit;font-weight:600;font-size:.875rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer;min-height:42px}
+.btn:hover{background:var(--surface-2)}
+.btn.danger{color:var(--hot);border-color:var(--hot)}
+.navrow{display:flex;justify-content:space-between;gap:10px}
+.warmlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.warmlist li{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600}
+.warmlist .e{font-size:1.5rem}
+.warmlist .t{margin-left:auto;font-size:.8125rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.note{font-size:.8125rem;color:var(--muted)}
+.rules{background:var(--surface);border:2px dashed var(--hot);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:.9375rem}
+.rules b{font-family:var(--font-display);font-size:1rem}
+.finscore{font-family:var(--font-display);font-weight:800;font-size:clamp(3.5rem,18vw,5.5rem);line-height:.9}
+.finscore small{font-size:.35em;color:var(--muted)}
+.finstars{font-size:2rem;letter-spacing:6px;color:var(--hot)}
+
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tier{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.tier.on{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+.tier .pts{font-family:var(--font-display);font-weight:800;font-size:1.8rem;line-height:1}
+.safe{font-size:.875rem;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.cols>div{min-width:0;display:flex;flex-direction:column;gap:10px}
+ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px}
+ul.plain li::marker{color:var(--hot)}
+.foot{font-size:.8125rem;color:var(--muted)}
+
+.confetti{position:fixed;top:-20px;font-size:1.6rem;pointer-events:none;z-index:50;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}.badge,.flame,.star-pop,.confetti,.card.enter{animation:none}.confetti{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Deck of Cards <span>Showdown</span></h1>
-    <p>Same cards, same order for everyone. Flip, sweat, score.</p>
+<main class="wrap">
+
+  <header class="hero">
+    <span class="badge">Weekend Challenge</span>
+    <h1>300 Rep <em>Showdown</em></h1>
+    <p class="intro">8 moves. 300 reps. One weekend to prove it. Flip through the cards, log your reps, chase 4 stars, and send your score to the group chat.</p>
+    <div class="chips"><span class="chip">No equipment</span><span class="chip">Short breaks OK</span><span class="chip">No splitting into sections</span></div>
+    <div class="cta">
+      <a class="hbtn yt" id="ytmain" href="#" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>
+      <a class="hbtn go" href="#stage">Let’s go</a>
+    </div>
   </header>
 
-  <div class="bar">
-    <label for="lengthMode"><strong>Length</strong></label>
-    <select id="lengthMode" onchange="buildDeck()">
-      <option value="full">Full deck (54 cards, about 30 min)</option>
-      <option value="quick">Express (42 cards, no 2s to 4s, about 20 min)</option>
-    </select>
-    <button onclick="resetGame()">Restart</button>
-  </div>
-
-  <div class="grid">
-    <section class="panel">
-      <div class="ptitle"><span>Current card</span><small id="counter"></small></div>
-      <div class="prog"><i id="fill"></i></div>
-      <div class="proglabel" id="plabel"></div>
-
-      <div class="stage"><div class="card" id="card" role="button" tabindex="0" aria-label="Tap for next card" onclick="nextCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nextCard()}">
-        <div class="idx tl" id="tl"></div>
-        <div class="watermark" id="wm"></div>
-        <div class="reps" id="reps"></div>
-        <div class="repunit" id="unit"></div>
-        <div class="ex" id="ex"></div>
-        <div class="form" id="form"></div>
-        <div class="idx br" id="br"></div>
-      </div></div>
-
-      <div class="hint">Tap the card for the next one</div>
-
-      <div class="nav">
-        <button id="prev" onclick="prevCard()">← Back</button>
-        <button id="next" class="primary" onclick="nextCard()">Next card</button>
-      </div>
-
-      <div class="timer" id="timerBox">
-        <div><small id="tlabel">Wall sit timer</small><div class="tdisp" id="tdisp">01:00</div></div>
-        <div class="tbtns"><button id="tbtn" onclick="toggleTimer()">Start</button><button onclick="resetTimer()">Reset</button></div>
-      </div>
-
-      <div class="legend" id="legend"></div>
-    </section>
-
-    <section class="panel">
-      <div class="ptitle"><span>Your workout so far</span></div>
-      <div class="stats">
-        <div><b id="sCards">0</b><span>cards done</span></div>
-        <div><b id="sReps">0</b><span>reps</span></div>
-        <div><b id="sSecs">0s</b><span>wall sits</span></div>
-      </div>
-      <input type="text" id="pname" placeholder="Your name (for the message)" maxlength="20" style="width:100%;margin-top:16px">
-      <button class="wa" onclick="shareWA()">Share on WhatsApp</button>
-      <div class="local">Nothing is saved. Refreshing clears your progress.</div>
-    </section>
-  </div>
-
-  <section class="panel map">
-    <div class="ptitle"><span>Card sequence</span><small>Tap a card to jump</small></div>
-    <div class="deck" id="deck"></div>
+  <section class="board" aria-label="Scoreboard">
+    <div class="board-top">
+      <div><div class="label">Reps</div><div class="big"><span id="total">0</span><small>/300</small></div></div>
+      <div class="mid"><div class="rank" id="rank">Rookie</div><div class="stars" id="stars" aria-hidden="true"></div></div>
+      <div style="text-align:right"><div class="label">Points</div><div class="big"><span id="pts">0</span><small>/4</small></div></div>
+    </div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0" id="bar">
+      <div class="fill" id="fill"></div>
+      <div class="mark" style="left:33.333%"></div><div class="mark" style="left:66.666%"></div>
+    </div>
+    <button class="wa" id="share" type="button">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.03c0 2.12.55 4.19 1.6 6.01L4 28l7.1-1.86a12 12 0 0 0 4.94 1.06h.01C22.68 27.2 28 21.8 28 15.17 28 8.4 22.68 3 16.04 3Zm0 21.9h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-4.21 1.1 1.12-4.1-.24-.38a9.9 9.9 0 0 1-1.52-5.3c0-5.47 4.46-9.92 9.95-9.92 5.47 0 9.92 4.45 9.92 9.92 0 5.47-4.46 9.27-9.61 9.27Zm5.45-7.43c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+      Share my score on WhatsApp
+    </button>
   </section>
 
-  <p class="foot">Warm up first and stop if something hurts. Scale any move to your level.</p>
-</div>
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="dots" id="dots"></div>
+    <div id="card"></div>
+    <div style="text-align:center"><button class="btn danger" id="resetAll" type="button">Reset challenge</button></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Scoring</h2>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+  <section class="cols">
+    <div>
+      <h2>Make It Fun</h2>
+      <ul class="plain">
+        <li><b>Group chat showdown.</b> Everyone shares their score on WhatsApp by Sunday night.</li>
+        <li><b>Playlist mode.</b> Pick one playlist and see how far you get.</li>
+        <li><b>Race the clock.</b> Log your finish time, then beat it next weekend.</li>
+        <li><b>Winner’s prize.</b> The 4-point finisher picks the next challenge or the snack.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Safety Notes</h2>
+      <ul class="plain">
+        <li>Short recovery and water breaks are fine, but do the challenge in one go, not in sections. Points count reps, not speed.</li>
+        <li>Stop if you feel dizzy, sharp pain, or chest discomfort.</li>
+        <li>With knee, back, shoulder or heart concerns, or if pregnant, check with your doctor first and go at your own pace.</li>
+        <li>Cool down and stretch afterward.</li>
+      </ul>
+    </div>
+  </section>
+  <p class="foot">Video: <a href="https://www.youtube.com/shorts/w3Lnus7LiYA" target="_blank" rel="noopener noreferrer">youtube.com/shorts/w3Lnus7LiYA</a></p>
+</main>
 
 <script>
-/* Every card always maps to the same exercise (suit + rank), so the game is identical for everyone. No randomness anywhere. */
-const SUITS=[
- {sym:'♥',name:'Hearts',cls:'red',theme:'Legs',moves:[
-  {n:'Squat Jumps',f:'Drop to knee level, explode up.',m:1},
-  {n:'Air Squats',f:'Chest up, hips below knees.',m:1},
-  {n:'Reverse Lunges',f:'Back knee hovers above the floor. Count both legs.',m:1},
-  {n:'Wall Sit',f:'Back flat on the wall, thighs parallel to the floor. Hold it!',m:4,t:1}]},
- {sym:'♦',name:'Diamonds',cls:'red',theme:'Push',moves:[
-  {n:'Wall Push-Ups',f:'Arm’s length from the wall, chest touches, push away.',m:1},
-  {n:'Wide Wall Push-Ups',f:'Hands wider than shoulders, chest to the wall.',m:1},
-  {n:'Close-Hand Wall Push-Ups',f:'Hands close together, elbows tucked in.',m:1},
-  {n:'Wall Slides',f:'Back and arms flat on the wall, slide arms up and down.',m:1},
-  {n:'Tricep Dips',f:'Hands on a sturdy chair, elbows back, lower and press up.',m:1}]},
- {sym:'♣',name:'Clubs',cls:'black',theme:'Core',moves:[
-  {n:'Mountain Climbers',f:'Flat back, drive knees fast. Each leg counts.',m:2},
-  {n:'Plank Shoulder Taps',f:'Hips still, tap opposite shoulder. Each hand counts.',m:2},
-  {n:'Russian Twists',f:'Lean back, feet up, touch the floor each side.',m:2},
-  {n:'Leg Raises',f:'Lower back stays glued to the floor.',m:1}]},
- {sym:'♠',name:'Spades',cls:'black',theme:'Cardio',moves:[
-  {n:'Burpees',f:'Chest to floor, jump and clap.',m:1},
-  {n:'Jumping Jacks',f:'Full arm sweep overhead.',m:3},
-  {n:'High Knees',f:'Knees to hip height. Each knee counts.',m:3},
-  {n:'Skater Hops',f:'Bound side to side, soft landings.',m:2}]}
-];
-const RANKS=[['2',2],['3',3],['4',4],['5',5],['6',6],['7',7],['8',8],['9',9],['10',10],['J',11],['Q',12],['K',13],['A',15]];
-let deck=[],cur=0,tSec=60,tBase=60,tInt=null,finished=false;
-const $=id=>document.getElementById(id);
+(function () {
+  var VIDEO_ID = "w3Lnus7LiYA";
+  var MOVES = [
+    { name: "Side Monkeys", reps: 20, t: 0 },
+    { name: "Side Kicks", reps: 50, t: 6 },
+    { name: "Row Reaches", reps: 50, t: 7 },
+    { name: "Jumping Switch Taps", reps: 30, t: 10 },
+    { name: "Side Jumps", reps: 50, t: 15 },
+    { name: "Cross Taps", reps: 50, t: 17 },
+    { name: "Stair Push Ups", reps: 30, t: 22 },
+    { name: "Squat to HS Push", reps: 20, t: 25 }
+  ];
+  var N = MOVES.length;
+  var WARM = [
+    ["", "March in place", "30 sec"],
+    ["", "Arm circles, both ways", "10 each"],
+    ["", "Gentle squats", "10 reps"],
+    ["", "Shake it out and breathe", "10 sec"]
+  ];
+  var TIERS = [
+    { pts: 1, stars: "★", need: "Tried it", text: "You showed up and started" },
+    { pts: 2, stars: "★★", need: "100 reps", text: "You hit 100 reps" },
+    { pts: 3, stars: "★★★", need: "200 reps", text: "You hit 200 reps" },
+    { pts: 4, stars: "★★★★", need: "300 reps", text: "You finished all 300" }
+  ];
+  var RANKS = ["Getting Started", "Warming Up", "Building Momentum", "Strong", "Champion"];
+  var KEY = "rep300-showdown-v2";
+  // step: 0 = warm-up, 1..N = moves, N+1 = finish
+  var reps = MOVES.map(function () { return 0; });
+  var done = MOVES.map(function () { return false; });
+  var step = 0, lastPts = null;
 
-function makeCard(ri,si){
-  const [label,pts]=RANKS[ri],s=SUITS[si],mv=s.moves[(ri+si)%s.moves.length],total=pts*mv.m;
-  return {code:label,sym:s.sym,cls:s.cls,pts,ex:mv.n,form:mv.f,reps:total,unit:mv.t?'SECONDS':'REPS',timed:!!mv.t,joker:false};
-}
-function makeJoker(n){
-  return {code:'★',sym:'🃏',cls:'jk',pts:15,ex:'Wall Sit',form:'Thighs parallel to the floor. Or swap for 15 burpees.',reps:60,unit:'SECONDS',queen:false,joker:true,timed:true,n};
-}
-function buildDeck(){
-  const order='roundrobin',quick=$('lengthMode').value==='quick';
-  const idxs=RANKS.map((r,i)=>i).filter(i=>!quick||RANKS[i][1]>=5);
-  const d=[];
-  if(order==='roundrobin'){
-    idxs.forEach((ri,k)=>{SUITS.forEach((s,si)=>d.push(makeCard(ri,si)));if(k===Math.floor(idxs.length/2)-1)d.push(makeJoker(1));});
-    d.push(makeJoker(2));
-  }else if(order==='bysuit'){
-    SUITS.forEach((s,si)=>{idxs.forEach(ri=>d.push(makeCard(ri,si)));if(si===1)d.push(makeJoker(1));});
-    d.push(makeJoker(2));
-  }else{
-    idxs.forEach((ri,k)=>d.push(makeCard(ri,k%2)));
-    d.push(makeJoker(1));
-    [...idxs].reverse().forEach((ri,k)=>d.push(makeCard(ri,2+(k%2))));
-    d.push(makeJoker(2));
-  }
-  deck=d;cur=0;finished=false;renderAll();
-}
-function renderCard(flip){
-  const c=deck[cur],t=deck.length;
-  $('counter').textContent=`Card ${cur+1} of ${t}`;
-  const dn=finished?t:cur;
-  $('fill').style.width=(dn/t*100)+'%';
-  $('plabel').textContent=`${dn} of ${t} cards done`;
-  $('tl').innerHTML=`${c.code}<b>${c.sym}</b>`;$('br').innerHTML=`${c.code}<b>${c.sym}</b>`;
-  $('wm').textContent=c.sym;
-  $('reps').textContent=c.reps;$('unit').textContent=c.unit;
-  $('ex').textContent=c.ex;$('form').textContent=c.form;
-  const el=$('card');el.className='card '+c.cls;
-  if(flip){void el.offsetWidth;el.classList.add('flip');}
-  $('prev').disabled=cur===0;
-  $('next').textContent=finished?'All done! 🎉':cur===t-1?'Finish showdown 🎉':'Next card →';
-  $('timerBox').style.display=c.timed?'flex':'none';
-  if(c.timed){tBase=c.reps;resetTimer();$('tlabel').textContent=`${c.ex} timer`;}
-}
-function renderDeck(){
-  const g=$('deck');g.innerHTML='';
-  deck.forEach((c,i)=>{
-    const d=document.createElement('div');
-    d.className=`mini ${c.cls}`+(i===cur?' on':'')+(i<cur?' done':'');
-    d.textContent=c.code+c.sym;d.title=`${c.ex} (${c.reps} ${c.unit.toLowerCase()})`;
-    d.onclick=()=>{cur=i;finished=false;renderAll(true)};g.appendChild(d);
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && Array.isArray(s.reps) && s.reps.length === N) {
+      reps = s.reps.map(function (v, i) { return Math.max(0, Math.min(MOVES[i].reps, parseInt(v, 10) || 0)); });
+      done = (s.done || []).slice(0, N).map(Boolean);
+      while (done.length < N) done.push(false);
+      step = Math.max(0, Math.min(N + 1, parseInt(s.step, 10) || 0));
+    }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ reps: reps, done: done, step: step })); } catch (e) {} }
+
+  function $(id) { return document.getElementById(id); }
+  function ytUrl(sec) { return "https://www.youtube.com/watch?v=" + VIDEO_ID + (sec ? "&t=" + sec + "s" : ""); }
+  function fmt(sec) { return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+  function total() { return reps.reduce(function (a, b) { return a + b; }, 0); }
+  function points(t) { return t >= 300 ? 4 : t >= 200 ? 3 : t >= 100 ? 2 : t > 0 ? 1 : 0; }
+  var cum = [], run = 0;
+  MOVES.forEach(function (m) { run += m.reps; cum.push(run); });
+
+  $("ytmain").href = ytUrl(0);
+  TIERS.forEach(function (t) {
+    var d = document.createElement("div");
+    d.className = "tier"; d.id = "tier" + t.pts;
+    d.innerHTML = '<div class="pts">' + t.pts + (t.pts === 1 ? " point" : " points") + '</div><div aria-hidden="true">' + t.stars +
+      '</div><div class="meta"><b>' + t.need + '</b></div><div class="safe">' + t.text + '</div>';
+    $("tiers").appendChild(d);
   });
-}
-const fmt=s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`;
-function stats(){
-  const n=finished?deck.length:cur;let reps=0,secs=0;
-  for(let i=0;i<n;i++){const c=deck[i];if(c.timed)secs+=c.reps;else reps+=c.reps;}
-  return {n,reps,secs};
-}
-function renderStats(){
-  const s=stats();
-  $('sCards').textContent=`${s.n}/${deck.length}`;$('sReps').textContent=s.reps;$('sSecs').textContent=fmt(s.secs);
-}
-function renderLegend(){
-  $('legend').innerHTML=SUITS.map(s=>`<div class="${s.cls}"><strong>${s.sym} ${s.name} · ${s.theme}</strong>${s.moves.map(m=>m.n).join(', ')}</div>`).join('');
-}
-function renderAll(flip){renderCard(flip);renderDeck();renderStats();}
-function nextCard(){
-  if(cur<deck.length-1){cur++;renderAll(true);return;}
-  finished=true;renderAll();
-}
-function prevCard(){
-  if(finished){finished=false;renderAll(true);return;}
-  if(cur>0){cur--;renderAll(true);}
-}
-function resetGame(){cur=0;finished=false;renderAll(true);}
-function shareWA(){
-  const s=stats(),who=$('pname').value.trim()||'I',mode=$('lengthMode').value==='quick'?'Express deck':'Full deck';
-  const line=s.n===deck.length?`${who} finished the whole deck! 🎉`:`${who} got through ${s.n} of ${deck.length} cards`;
-  const text=`🃏 Deck of Cards Showdown\n${line}\n💪 ${s.reps} reps\n🧱 ${fmt(s.secs)} of wall sits\n(${mode})\n\nThink you can beat that?`;
-  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
-}
-function updateTimer(){$('tdisp').textContent=String(Math.floor(tSec/60)).padStart(2,'0')+':'+String(tSec%60).padStart(2,'0');}
-function toggleTimer(){
-  const b=$('tbtn');
-  if(tInt){clearInterval(tInt);tInt=null;b.textContent='Start';return;}
-  if(tSec===0)tSec=tBase;b.textContent='Pause';
-  tInt=setInterval(()=>{
-    if(tSec>0){tSec--;updateTimer();}
-    if(tSec===0){clearInterval(tInt);tInt=null;b.textContent='Start';$('tdisp').textContent='Time! ⏰';if(navigator.vibrate)navigator.vibrate([200,100,200]);}
-  },1000);
-}
-function resetTimer(){if(tInt){clearInterval(tInt);tInt=null;}tSec=tBase;$('tbtn').textContent='Start';updateTimer();}
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
-renderLegend();buildDeck();
+
+  function confetti() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var e = [];
+    for (var k = 0; k < 0; k++) {
+      var sp = document.createElement("span");
+      sp.className = "confetti"; sp.textContent = e[k % e.length];
+      sp.style.left = Math.random() * 100 + "vw";
+      sp.style.animationDelay = Math.random() * 0.6 + "s";
+      document.body.appendChild(sp);
+      setTimeout((function (n) { return function () { n.remove(); }; })(sp), 3200);
+    }
+  }
+
+  function goto(n, scroll) {
+    step = Math.max(0, Math.min(N + 1, n));
+    save(); render();
+    if (scroll !== false) $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function commit(i, v) {
+    v = parseInt(v, 10); if (isNaN(v)) v = 0;
+    reps[i] = Math.max(0, Math.min(MOVES[i].reps, v));
+    done[i] = true;
+    goto(i + 2);
+  }
+
+  function renderScore() {
+    var t = total(), p = points(t);
+    $("total").textContent = t; $("pts").textContent = p;
+    $("fill").style.width = (t / 3) + "%";
+    $("bar").setAttribute("aria-valuenow", t);
+    $("rank").textContent = RANKS[p];
+    var h = "";
+    for (var k = 1; k <= 4; k++) h += '<span class="' + (k <= p ? (k === p && lastPts !== null && p > lastPts ? "star-pop" : "") : "star-off") + '">★</span>';
+    $("stars").innerHTML = h;
+    for (var q = 1; q <= 4; q++) $("tier" + q).classList.toggle("on", q === p);
+    if (lastPts !== null && p > lastPts && p >= 2) confetti();
+    lastPts = p;
+    return p;
+  }
+
+  function render() {
+    var p = renderScore();
+
+    // progress dots
+    var dh = '<button class="dot' + (step === 0 ? " cur" : "") + '" data-s="0" aria-label="Warm-up">W</button>';
+    for (var i = 0; i < N; i++) {
+      dh += '<button class="dot' + (done[i] ? " done" : "") + (step === i + 1 ? " cur" : "") + '" data-s="' + (i + 1) + '" aria-label="Move ' + (i + 1) + ': ' + MOVES[i].name + '">' + (i + 1) + '</button>';
+    }
+    dh += '<button class="dot' + (step === N + 1 ? " cur" : "") + '" data-s="' + (N + 1) + '" aria-label="Final score">★</button>';
+    $("dots").innerHTML = dh;
+    Array.prototype.forEach.call($("dots").children, function (b) {
+      b.addEventListener("click", function () { goto(parseInt(b.getAttribute("data-s"), 10)); });
+    });
+
+    var c = $("card"), html = "";
+    if (step === 0) {
+      html = '<div class="card warm"><div class="kicker">Step 1 · Warm-up</div><h2>Warm up first</h2>' +
+        '<p class="note">About a minute is enough. Get loose before you start counting.</p><ul class="warmlist">' +
+        WARM.map(function (w) { return '<li>' + w[1] + '<span class="t">' + w[2] + '</span></li>'; }).join("") +
+        '</ul><div class="rules"><b>Ground rules</b><span>Short recovery and water breaks are totally fine. But it has to be done in one go, not split into sections or spread across the day.</span></div><p class="note">Stop if you feel dizzy, sharp pain, or chest discomfort.</p>' +
+        '<button class="primary" id="warmgo">I’m warmed up. Start the first move</button></div>';
+    } else if (step <= N) {
+      var i2 = step - 1, m = MOVES[i2];
+      var tag = i2 === N - 1 ? "300 at the finish" : (cum[i2] >= 200 && cum[i2 - 1] < 200) ? "200 reps lands here" : (cum[i2] >= 100 && (i2 === 0 || cum[i2 - 1] < 100)) ? "100 reps lands here" : "";
+      html = '<div class="card"><div class="kicker">Move ' + step + ' of ' + N + '</div><h2>' + m.name + '</h2>' +
+        '<div class="target"><b>' + m.reps + '</b><span>reps</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="meta">Running total ' + cum[i2] + ' / 300</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>' +
+        '<a class="watch" target="_blank" rel="noopener noreferrer" href="' + ytUrl(m.t) + '">▶ Watch at ' + fmt(m.t) + '</a>' +
+        '<button class="primary" id="all">Did all ' + m.reps + ' · Next</button>' +
+        '<div class="partial"><span class="of">Fewer than ' + m.reps + '?</span>' +
+        '<button type="button" class="stepbtn" id="minus" aria-label="Minus 5">&minus;</button>' +
+        '<input class="reps-in" id="rin" type="number" inputmode="numeric" min="0" max="' + m.reps + '" value="' + reps[i2] + '" aria-label="Reps done">' +
+        '<button type="button" class="stepbtn" id="plus" aria-label="Plus 5">+</button>' +
+        '<button class="btn" id="save" type="button">Save &amp; next</button></div>' +
+        '<div class="navrow"><button class="btn" id="back" type="button">← Back</button><button class="btn" id="skip" type="button">Skip for now →</button></div></div>';
+    } else {
+      var t = total();
+      var st = ""; for (var k = 0; k < p; k++) st += "★";
+      html = '<div class="card fin"><div class="kicker">Challenge complete</div><h2>' + (t >= 300 ? "You did it" : t > 0 ? "Nice work" : "Ready when you are") + '</h2>' +
+        '<div class="finscore">' + t + '<small> / 300 reps</small></div><div class="finstars" aria-hidden="true">' + (st || "—") + '</div>' +
+        '<p><b>' + p + ' of 4 points.</b> ' + RANKS[p] + '</p>' +
+        '<button class="primary" id="share2" style="background:var(--wa)">Share my score on WhatsApp</button>' +
+        '<div class="navrow"><button class="btn" id="back" type="button">← Back to moves</button><button class="btn danger" id="reset" type="button">Start over</button></div></div>';
+    }
+    c.innerHTML = html;
+    var card = c.firstChild;
+    card.classList.add("enter");
+
+    function on(id, fn) { var el = $(id); if (el) el.addEventListener("click", fn); }
+    on("warmgo", function () { goto(1); });
+    on("back", function () { goto(step - 1); });
+    on("skip", function () { goto(step + 1); });
+    on("share2", share);
+    if (step >= 1 && step <= N) {
+      var i3 = step - 1, mm = MOVES[i3];
+      on("all", function () { commit(i3, mm.reps); });
+      on("save", function () { commit(i3, $("rin").value); });
+      on("minus", function () { $("rin").value = Math.max(0, (parseInt($("rin").value, 10) || 0) - 5); });
+      on("plus", function () { $("rin").value = Math.min(mm.reps, (parseInt($("rin").value, 10) || 0) + 5); });
+    }
+    on("reset", function () {
+      var rb = $("reset");
+      if (rb.getAttribute("data-arm") !== "1") { rb.setAttribute("data-arm", "1"); rb.textContent = "Tap again to clear everything"; return; }
+      reps = MOVES.map(function () { return 0; }); done = MOVES.map(function () { return false; });
+      lastPts = null; goto(0);
+    });
+  }
+
+  function share() {
+    var t = total(), p = points(t), stars = "";
+    for (var k = 0; k < p; k++) stars += "★";
+    var url = ""; try { url = location.href.split("#")[0]; } catch (e) {}
+    var text = t === 0
+      ? "Weekend challenge: 300 Rep Showdown. 8 moves, 300 reps. Who’s in?"
+      : "300 Rep Showdown weekend challenge\n" + t + "/300 reps\n" + stars + " " + p + "/4 points · " + RANKS[p] + "\n" + (t >= 300 ? "I finished all 300. Beat that." : "Think you can beat me?");
+    if (url) text += "\n" + url;
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+  }
+  $("share").addEventListener("click", share);
+
+  var armTimer;
+  $("resetAll").addEventListener("click", function () {
+    var rb = $("resetAll");
+    if (rb.getAttribute("data-arm") !== "1") {
+      rb.setAttribute("data-arm", "1"); rb.textContent = "Tap again to clear all reps";
+      armTimer = setTimeout(function () { rb.removeAttribute("data-arm"); rb.textContent = "Reset challenge"; }, 4000);
+      return;
+    }
+    clearTimeout(armTimer);
+    rb.removeAttribute("data-arm"); rb.textContent = "Reset challenge";
+    reps = MOVES.map(function () { return 0; }); done = MOVES.map(function () { return false; });
+    lastPts = null; goto(0);
+  });
+
+  render();
+})();
 </script>
 </body>
 </html>
