@@ -3398,21 +3398,42 @@ if (r.ok) launchConfetti(50);
 showToast(r.ok ? `Checked in, ${me}! ${r.msg}` : r.msg);
 }
 
-function toggleHabit(id) { return todaysHabit(document.getElementById('userSelect').value, id) ? undoHabit(id) : logHabit(id); }
+const habitBusy = new Set(), habitPend = [];   // habitPend: taps the server has not confirmed yet (so a refresh in between cannot switch an icon off again)
+function toggleHabit(id) { if (habitBusy.has(id)) return; return todaysHabit(document.getElementById('userSelect').value, id) ? undoHabit(id) : logHabit(id); }
+const habitPendDrop = (kind, user, id) => { const i = habitPend.findIndex(p => p.kind === kind && (kind === 'add' ? p.log.user === user && p.log.exercise === id : p.user === user && p.exercise === id)); if (i >= 0) habitPend.splice(i, 1); };
+function habitReapply() {
+if (!habitPend.length) return;
+let logs = state.logs, changed = false;
+habitPend.forEach(p => {
+if (p.kind === 'add') { if (!logs.some(l => l.user === p.log.user && l.exercise === p.log.exercise && l.ts && dayNum(l.ts) === dayNum(p.log.ts))) { logs = [...logs, p.log]; changed = true; } }
+else { const i = logs.findIndex(l => l.user === p.user && l.exercise === p.exercise && l.ts && dayNum(l.ts) === dayNum(Date.now())); if (i >= 0) { logs = logs.filter((_, j) => j !== i); changed = true; } }
+});
+if (changed) { state.logs = logs; try { renderBoard(); } catch (e) {} }
+}
+{ const baseApply = window.applyData; window.applyData = function () { const r = baseApply.apply(this, arguments); try { habitReapply(); } catch (e) {} return r; }; }
 async function undoHabit(id) {
 const user = document.getElementById('userSelect').value;
 const h = habitAny[id], entry = todaysHabit(user, id);
-if (!entry) return;
+if (!entry || entry.__opt) return;
 if (isLocked(entry.phase)) { showToast(`That habit is in Week ${entry.phase}, which is locked, so it cannot be undone.`); return; }
-try {
-const data = await api({ action: 'undo', user, exercise: id });
-applyData(data);
+habitBusy.add(id);
+state.logs = state.logs.filter(l => l !== entry);   // instant: the icon switches off right away, the save happens in the background
+habitPend.push({ kind: 'del', user, exercise: id });
 justLit = null;
 habitMsg = `${h.short} undone. It is back on your list for today.`;
 renderBoard();
+try {
+const data = await api({ action: 'undo', user, exercise: id });
+habitPendDrop('del', user, id);
+applyData(data);
+renderBoard();
 } catch (e) {
+habitPendDrop('del', user, id);
+state.logs = [...state.logs, entry];   // it did not save: put the icon back on
+habitMsg = '';
+renderBoard();
 showToast(String(e.message).includes('423') ? 'That habit is in a locked week and cannot be undone.' : 'Could not undo that habit. Please try again.');
-}
+} finally { habitBusy.delete(id); }
 }
 async function logHabit(id) {
 const user = document.getElementById('userSelect').value;
@@ -3420,16 +3441,36 @@ const phase = parseInt(document.getElementById('phaseSelect').value);
 const h = habitAny[id];
 if ((id.startsWith('f_') || id === 'q_eid') && !isFridayNow()) { showToast(id === 'q_eid' ? 'Eid Day opens on Fridays.' : 'The Friday bonus opens on Fridays.'); return; }
 if (isLocked(phase)) { showToast(`Week ${phase} is locked. Pick an open week to light up habits.`); return; }
+habitBusy.add(id);
 justLit = id;
-const r = await submitEntry(user, id, 1, phase);
-if (!r.ok) { justLit = null; showToast(r.msg); return; }
+const pr = submitEntry(user, id, 1, phase);   // starts the save (it works out any badge or treasure news from the untouched board first)
+// instant: light the icon up now with a temporary entry, the server confirms in the background
+const mine = { user, team: teamMap[user], exercise: id, amount: 1, phase, ts: Date.now(), __opt: true };
+let ptsBefore = 0; try { ptsBefore = weekPoints(user, phase); } catch (e) {}
+state.logs = [...state.logs, mine];
+habitPend.push({ kind: 'add', log: mine });
 const lit = allHabits.filter(x => todaysHabit(user, x.id)).length;
-const unlock = (r.msg.match(/New theme treasure unlocked: [^!]*!/) || [''])[0];
-const pho = (r.msg.match(/5 days in a row! You earned a rest token\./) || [''])[0];
 let msg = id === sunHabit.id ? 'The sun is glowing! Fresh air done.' : `${h.short} lit up!`;
 if (lit === allHabits.length) { msg += ' All 7 habits are glowing today. What a day!'; launchConfetti(90); }
-habitMsg = `${msg} ${unlock} ${pho}`.trim();
+habitMsg = msg;
 renderBoard();
+try { const gain = weekPoints(user, phase) - ptsBefore; if (gain > 0) fireworks(gain); } catch (e) {}
+let r;
+try { r = await pr; } catch (e) { r = { ok: false, msg: 'Could not save that. Check your connection and try again.' }; }
+habitPendDrop('add', user, id);
+if (!r.ok) {   // it did not save: switch the icon back off and say why
+state.logs = state.logs.filter(l => l !== mine && !l.__opt);
+justLit = null; habitMsg = '';
+renderBoard();
+habitBusy.delete(id);
+showToast(r.msg);
+return;
+}
+const unlock = (r.msg.match(/New theme treasure unlocked: [^!]*!/) || [''])[0];
+const pho = (r.msg.match(/5 days in a row! You earned a rest token\./) || [''])[0];
+const extra = `${unlock} ${pho}`.trim();
+if (extra) { habitMsg = `${msg} ${extra}`; renderBoard(); }
+habitBusy.delete(id);
 setTimeout(() => { justLit = null; }, 1200);
 }
 function renderHabitTray(me, w) {
@@ -9934,16 +9975,22 @@ html.no-float #dock { display: none !important; }
     b.hidden = !(onMove && chosen() && !doneToday());
     if (!b.hidden) sayOnce(b);
   }
+  let danceT1 = 0, danceT2 = 0;
+  function startDance(b) {
+    b.classList.add('dancing');
+    try { launchConfetti(50); showToast('Thank you! 100 hops fed to the frog. +0.5 bonus point.'); } catch (e) {}
+    danceT1 = setTimeout(() => { b.classList.add('bye'); danceT2 = setTimeout(() => { b.hidden = true; b.classList.remove('dancing', 'bye'); }, 520); }, 1800);
+  }
+  function stopDance(b) { clearTimeout(danceT1); clearTimeout(danceT2); b.classList.remove('dancing', 'bye'); b.hidden = false; }
   window.frogFeed = async function () {
     const b = $('frogBtn'); if (!b || busy) return;
     if (doneToday()) { paint(); return; }
     busy = true;
-    try { await logHabit('q_hops'); } catch (e) {}
+    const pr = logHabit('q_hops');   // lights up straight away and saves in the background
+    if (doneToday()) startDance(b);
+    try { await pr; } catch (e) {}
     busy = false;
-    if (!doneToday()) return;   // it did not save (the toast says why): the frog stays and asks again
-    b.classList.add('dancing');
-    try { launchConfetti(50); showToast('Thank you! 100 hops fed to the frog. +0.5 bonus point.'); } catch (e) {}
-    setTimeout(() => { b.classList.add('bye'); setTimeout(() => { b.hidden = true; b.classList.remove('dancing', 'bye'); }, 520); }, 1800);
+    if (!doneToday()) stopDance(b);   // it did not save (the message says why): the frog comes back and asks again
   };
   setInterval(paint, 1200);
   document.addEventListener('click', () => setTimeout(paint, 80));
