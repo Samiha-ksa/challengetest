@@ -440,6 +440,7 @@
                 <h2 id="active-move-title" class="font-display font-extrabold fluid-header-title text-emerald-950">
                   Bodyweight Squats
                 </h2>
+                <button type="button" id="card-low-impact-btn" onclick="toggleLowImpactMode()" class="mt-1 px-3 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer">🪑 Switch to low-impact</button>
                 <p id="active-move-target" class="text-base sm:text-lg font-extrabold text-amber-700 mt-1">
                   Target: 15 reps
                 </p>
@@ -682,13 +683,13 @@
         jumpText: 'Skip to Spin Challenge →',
         stepSeconds: 30,
         steps: [
-          { svgKey: "marchSwing", name: "High-Knee March & Arm Swings", desc: "March briskly in place, lifting knees toward hip height and swinging arms strongly front to back." },
-          { svgKey: "neckShoulder", name: "Big Arm Circles", desc: "Arms out wide: 15s of growing forward circles, then 15s backward. Keep shoulders down and relaxed." },
-          { svgKey: "torsoTwist", name: "Standing Torso Twists", desc: "Feet hip-width, knees soft. Rotate side to side at a steady pace, letting your arms swing loosely around you." },
-          { svgKey: "torsoTwist", name: "Side-Step & Overhead Reach", desc: "Step wide to the right while reaching your left arm up and over, then switch. Keep it flowing and rhythmic." },
-          { svgKey: "hipCircles", name: "Hip Circles", desc: "Hands on hips and draw big circles: 15s clockwise, 15s anticlockwise." },
-          { svgKey: "hipCircles", name: "Front-to-Back Leg Swings", desc: "Hold a wall or chair and swing one leg forward and back with control for 15s, then switch legs." },
-          { svgKey: "marchSwing", name: "Alternating Knee Hugs", desc: "Lift one knee, hug it gently to your chest, set it down and switch. Stand tall and keep moving." },
+          { svgKey: "marchSwing", name: "High-Knee March & Arm Swings", desc: "March briskly in place, lifting knees toward hip height and swinging arms strongly front to back.", lowImpact: "Low-Impact: Slow, gentle march with small knee lifts and easy arm swings." },
+          { svgKey: "neckShoulder", name: "Big Arm Circles", desc: "Arms out wide: 15s of growing forward circles, then 15s backward. Keep shoulders down and relaxed.", switchMsg: "Switch direction! Circle backward.", lowImpact: "Low-Impact: Make small, slow circles. 15s forward, 15s backward." },
+          { svgKey: "torsoTwist", name: "Standing Torso Twists", desc: "Feet hip-width, knees soft. Rotate side to side at a steady pace, letting your arms swing loosely around you.", lowImpact: "Low-Impact: Slow, small twists with hands on your hips, or do it seated on a chair." },
+          { svgKey: "torsoTwist", name: "Side-Step & Overhead Reach", desc: "Step wide to the right while reaching your left arm up and over, then switch. Keep it flowing and rhythmic.", lowImpact: "Low-Impact: Small side taps instead of wide steps, reaching only to shoulder height if needed." },
+          { svgKey: "hipCircles", name: "Hip Circles", desc: "Hands on hips and draw big circles: 15s clockwise, 15s anticlockwise.", switchMsg: "Switch direction! Circle the other way.", lowImpact: "Low-Impact: Small, slow hip circles, holding a chair for balance." },
+          { svgKey: "hipCircles", name: "Front-to-Back Leg Swings", desc: "Hold a wall or chair and swing one leg forward and back with control for 15s, then switch legs.", switchMsg: "Switch legs!", lowImpact: "Low-Impact: Small, slow swings holding a wall, keeping the movement short and controlled." },
+          { svgKey: "marchSwing", name: "Alternating Knee Hugs", desc: "Lift one knee, hug it gently to your chest, set it down and switch. Stand tall and keep moving.", lowImpact: "Low-Impact: Lift each knee only slightly, holding a chair, or do it seated." },
           { svgKey: "inchwormSquat", name: "Squat to Overhead Reach", desc: "Sit back into a squat, then stand and reach both arms to the ceiling. Smooth, steady tempo.", lowImpact: "Low-Impact: Do a shallow chair squat, touching the seat lightly before you stand and reach." },
           { svgKey: "lunge", name: "Reverse Lunge & Reach", desc: "Step one foot back into a gentle lunge, reaching both arms up; return and switch sides.", lowImpact: "Low-Impact: Take a small step back and keep the bend shallow, holding a chair for balance." },
           { svgKey: "marchSwing", name: "Heel Flicks / Fast Feet", desc: "Flick heels toward your glutes at a quick pace, pumping your arms. You’re ready to spin!", lowImpact: "Low-Impact: Walk on the spot, curling each heel back gently. No bouncing needed." }
@@ -712,7 +713,8 @@
             minute: 1,
             svgKey: 'torsoTwist',
             name: 'Overhead Reach & Side Bends',
-            desc: 'Reach both arms overhead on an inhale, then lean gently to the right for 25s and left for 25s.'
+            desc: 'Reach both arms overhead on an inhale, then lean gently to the right for 25s and left for 25s.',
+            switchMsg: 'Switch sides! Lean to the left.'
           },
           {
             minute: 2,
@@ -724,7 +726,8 @@
             minute: 3,
             svgKey: 'lunge',
             name: 'Standing Quad & Calf Stretch',
-            desc: 'Hold a wall or chair for balance, pull one heel gently toward your glutes (25s per leg), then press heels back.'
+            desc: 'Hold a wall or chair for balance, pull one heel gently toward your glutes (25s per leg), then press heels back.',
+            switchMsg: 'Switch legs!'
           },
           {
             minute: 4,
@@ -1158,6 +1161,11 @@
       if (t <= 0) return;
       if (p.steps) {
         const { len } = stepInfo(p);
+        const st = p.steps[currentGuidedIdx()];
+        if (st && st.switchMsg && t % len === Math.floor(len / 2)) {
+          speak(st.switchMsg);
+          showSwitchPopup(st.switchMsg.split('!')[0] + '!');
+        }
         if (t % len === 10) speak('10 seconds left', false);
       } else if (t === 600 || t === 300) {
         speak(`${t / 60} minutes left in the spin game`, false);
@@ -1464,6 +1472,7 @@
                   <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                     ${lowImpactNote}
                   </p>
+                  ${(offset === 0 && step.lowImpact) ? `<button type="button" onclick="event.stopPropagation(); toggleLowImpactMode()" class="mt-2 px-3 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer">${state.lowImpactMode ? '⚡ Switch to standard' : '🪑 Switch to low-impact'}</button>` : ''}
                 </div>
               </div>
 
@@ -1624,6 +1633,8 @@
       document.getElementById('active-card-points-pill').textContent = `+${item.points} Pts`;
       document.getElementById('active-move-svg-box').innerHTML = MOVE_SVGS[item.svgKey] || MOVE_SVGS.inchwormSquat;
       document.getElementById('active-move-title').textContent = details.title;
+      const cardLiBtn = document.getElementById('card-low-impact-btn');
+      if (cardLiBtn) cardLiBtn.textContent = state.lowImpactMode ? '⚡ Switch to standard' : '🪑 Switch to low-impact';
       document.getElementById('active-move-target').textContent = `Target: ${details.target}`;
       document.getElementById('active-move-instructions').textContent = details.instructions;
 
@@ -1781,6 +1792,16 @@
         selectChallengeNumber(state.activeNumber, false);
       }
       showToast(state.lowImpactMode ? 'Low-Impact Mode enabled!' : 'Standard Mode enabled!');
+      if (state.timerRunning && (state.currentPhase === 'warmup' || state.currentPhase === 'cooldown')) {
+        const st = PHASES[state.currentPhase].steps[currentGuidedIdx()];
+        if (st && st.lowImpact) speak(state.lowImpactMode ? st.lowImpact.replace(/^Low-Impact:\s*/, '') : st.desc);
+      } else if (state.activeNumber !== null) {
+        const item = EXERCISE_BOARD.find(e => e.num === state.activeNumber);
+        if (item) {
+          const d = state.lowImpactMode ? item.lowImpact : item.standard;
+          speak(`${d.title}. ${d.instructions}`);
+        }
+      }
     }
 
     function updateLowImpactUI() {
@@ -1987,6 +2008,26 @@
       updateStatsUI();
       renderExerciseBoard();
       showToast('Fresh 30-minute solo session ready!');
+    }
+
+    function showSwitchPopup(text) {
+      let el = document.getElementById('switch-popup');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'switch-popup';
+        el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(.8);z-index:9999;pointer-events:none;opacity:0;transition:opacity .25s, transform .25s;';
+        el.className = 'px-8 py-5 rounded-3xl bg-amber-500 text-white font-display font-extrabold text-3xl sm:text-4xl shadow-2xl text-center';
+        document.body.appendChild(el);
+      }
+      el.textContent = '🔄 ' + text;
+      el.style.opacity = '1';
+      el.style.transform = 'translate(-50%,-50%) scale(1)';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translate(-50%,-50%) scale(.8)';
+      }, 1800);
     }
 
     function showToast(message) {
